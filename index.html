@@ -1,1 +1,141 @@
-<!DOCTYPE html> <html> <head> <meta charset="UTF-8"> <title>Dragons & Diamonds: Magic Pinball</title> <style> body{ margin:0; background:black; overflow:hidden; } canvas{ display:block; } </style> </head> <body> <canvas id="gameCanvas"></canvas> <script> const canvas = document.getElementById("gameCanvas") const ctx = canvas.getContext("2d") canvas.width = window.innerWidth canvas.height = window.innerHeight /* ============================= GAME VARIABLES ============================= */ let dragonHealth = 200 let magicPieces = 0 let projectiles = [] /* ============================= DRAGON POSITION ============================= */ const dragon = { x: canvas.width - 220, y: 120, width:180, height:180 } /* ============================= PLAYER (KAL) ============================= */ const kal = { x: canvas.width/2 - 60, y: canvas.height - 120, width:120, height:120 } /* ============================= HUD ============================= */ function drawHUD(){ ctx.fillStyle="black" ctx.fillRect(0,0,canvas.width,60) ctx.fillStyle="white" ctx.font="20px Arial" ctx.fillText("Dragon: Tarrak",20,35) ctx.fillText("Level: 1",200,35) ctx.fillText("Magic Pieces: " + magicPieces,340,35) ctx.fillText("Health",520,35) ctx.fillStyle="red" ctx.fillRect(590,20,dragonHealth,20) } /* ============================= DRAGON ============================= */ function drawDragon(){ ctx.fillStyle="#2a0d0d" ctx.fillRect(canvas.width-260,80,240,220) ctx.fillStyle="darkred" ctx.fillRect(dragon.x,dragon.y,dragon.width,dragon.height) ctx.fillStyle="white" ctx.font="16px Arial" ctx.fillText("Tarrak",dragon.x+50,dragon.y-10) } /* ============================= KAL (PLAYER) ============================= */ function drawKal(){ ctx.fillStyle="blue" ctx.fillRect(kal.x,kal.y,kal.width,kal.height) ctx.fillStyle="white" ctx.fillText("Kal",kal.x+40,kal.y-10) } /* ============================= MAGIC ATTACK ============================= */ function castMagic(){ projectiles.push({ x: kal.x + 60, y: kal.y }) } /* ============================= PROJECTILE SYSTEM ============================= */ function updateProjectiles(){ for(let i=0;i<projectiles.length;i++){ let p = projectiles[i] p.y -= 8 ctx.fillStyle="cyan" ctx.beginPath() ctx.arc(p.x,p.y,8,0,Math.PI*2) ctx.fill() if(p.y < dragon.y + 100){ dragonHealth -= 10 projectiles.splice(i,1) } } } /* ============================= MATCH 3 BOARD PLACEHOLDER ============================= */ function drawBoard(){ let size = 70 for(let x=0;x<8;x++){ for(let y=0;y<8;y++){ ctx.fillStyle="#7f0545" ctx.fillRect( x*size + canvas.width/2 - 280, y*size + 150, size-4, size-4 ) } } } /* ============================= PLAYER INPUT ============================= */ canvas.addEventListener("click",function(){ castMagic() }) /* ============================= GAME LOOP ============================= */ function gameLoop(){ ctx.clearRect(0,0,canvas.width,canvas.height) drawHUD() drawDragon() drawBoard() drawKal() updateProjectiles() requestAnimationFrame(gameLoop) } gameLoop() </script> </body> </html>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dragons & Diamonds: Magic Pinball</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let dragonHealth = 200;
+    let magicPieces = 0;
+    let projectiles = [];
+
+    const dragon = {
+      x: canvas.width - 220,
+      y: 120,
+      width: 180,
+      height: 180
+    };
+
+    const kal = {
+      x: canvas.width / 2 - 60,
+      y: canvas.height - 120,
+      width: 120,
+      height: 120
+    };
+
+    function drawHUD() {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvas.width, 60);
+
+      ctx.fillStyle = "white";
+      ctx.font = "20px Arial";
+      ctx.fillText("Dragon: Tarrak", 20, 35);
+      ctx.fillText("Level: 1", 200, 35);
+      ctx.fillText("Magic Pieces: " + magicPieces, 340, 35);
+      ctx.fillText("Health", 520, 35);
+
+      ctx.fillStyle = "red";
+      ctx.fillRect(590, 20, dragonHealth, 20);
+    }
+
+    function drawDragon() {
+      ctx.fillStyle = "#2a0d0d";
+      ctx.fillRect(canvas.width - 260, 80, 240, 220);
+
+      ctx.fillStyle = "darkred";
+      ctx.fillRect(dragon.x, dragon.y, dragon.width, dragon.height);
+
+      ctx.fillStyle = "white";
+      ctx.font = "16px Arial";
+      ctx.fillText("Tarrak", dragon.x + 50, dragon.y - 10);
+    }
+
+    function drawKal() {
+      ctx.fillStyle = "blue";
+      ctx.fillRect(kal.x, kal.y, kal.width, kal.height);
+
+      ctx.fillStyle = "white";
+      ctx.fillText("Kal", kal.x + 40, kal.y - 10);
+    }
+
+    function castMagic() {
+      projectiles.push({
+        x: kal.x + 60,
+        y: kal.y
+      });
+    }
+
+    function updateProjectiles() {
+      for (let i = 0; i < projectiles.length; i++) {
+        let p = projectiles[i];
+        p.y -= 8;
+
+        ctx.fillStyle = "cyan";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.y < dragon.y + 100) {
+          dragonHealth -= 10;
+          projectiles.splice(i, 1);
+          i--;
+        }
+      }
+    }
+
+    function drawBoard() {
+      let size = 70;
+
+      for (let x = 0; x < 8; x++) {
+        for (let y = 0; y < 8; y++) {
+          ctx.fillStyle = "#7f0545";
+          ctx.fillRect(
+            x * size + canvas.width / 2 - 280,
+            y * size + 150,
+            size - 4,
+            size - 4
+          );
+        }
+      }
+    }
+
+    canvas.addEventListener("click", function () {
+      castMagic();
+    });
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawHUD();
+      drawDragon();
+      drawBoard();
+      drawKal();
+      updateProjectiles();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
